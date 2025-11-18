@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.example.parcial3.clinic.controller.DashboardController">
+    <top>
+        <MenuBar>
+            <menus>
+                <Menu text="Modules">
+                    <items>
+                        <MenuItem text="Patients" onAction="#loadPatientsView"/>
+                        <MenuItem text="Doctors" onAction="#loadDoctorsView"/>
+                        <MenuItem text="Appointments" onAction="#loadAppointmentsView"/>
+                    </items>
+                </Menu>
+
+            </menus>
+        </MenuBar>
+    </top>
+    <center>
+        <StackPane fx:id="contentArea">
+            <Label text="Welcome to the Clinic Management System. Select a module from the menu."/>
+        </StackPane>
+    </center>
+</BorderPane>
