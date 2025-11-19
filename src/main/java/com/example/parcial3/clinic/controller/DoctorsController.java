@@ -25,10 +25,11 @@ public class DoctorsController {
     @FXML private TableColumn<Doctor, String> colSpecialty;
     @FXML private TableColumn<Doctor, String> colLicense;
 
+
     private static final ObservableList<Doctor> doctorList = FXCollections.observableArrayList();
 
-    // ➡️ DATOS INICIALES ACTUALIZADOS
     static {
+
         doctorList.add(new Doctor("D101", "Ricardo", "Gómez", "555-1111", "Pediatría", "L-9001"));
         doctorList.add(new Doctor("D102", "Adriana", "Rojas", "555-2222", "Cardiología", "L-9002"));
     }
@@ -110,4 +111,3 @@ public class DoctorsController {
         }
     }
 }
-

@@ -27,7 +27,6 @@ public class PatientsController {
 
     private static final ObservableList<Patient> patientList = FXCollections.observableArrayList();
 
-    // ➡️ DATOS INICIALES ACTUALIZADOS
     static {
         patientList.add(new Patient("P001", "Samuel", "Franco", "555-0101", "Alergia a la penicilina"));
         patientList.add(new Patient("P002", "Luisa", "Fernanda", "555-0202", "Diabética tipo 2"));

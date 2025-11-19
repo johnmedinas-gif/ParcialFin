@@ -1,6 +1,5 @@
 package com.example.parcial3.clinic.controller;
 
-
 import com.example.parcial3.clinic.model.Appointment;
 import com.example.parcial3.clinic.model.Doctor;
 import com.example.parcial3.clinic.model.Patient;
@@ -10,11 +9,9 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
-import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
-import java.util.Optional;
 
 public class AppointmentsController {
 
@@ -24,82 +21,82 @@ public class AppointmentsController {
     @FXML private TextField txtTime;
     @FXML private TextField txtPrice;
     @FXML private TableView<Appointment> appointmentsTable;
-
-    @FXML private TableColumn<Appointment, String> colPatient;
-    @FXML private TableColumn<Appointment, String> colDoctor;
-    @FXML private TableColumn<Appointment, LocalDate> colDate;
-    @FXML private TableColumn<Appointment, LocalTime> colTime;
+    @FXML private TableColumn<Appointment, Patient> colPatient;
+    @FXML private TableColumn<Appointment, Doctor> colDoctor;
+    @FXML private TableColumn<Appointment, String> colDate;
+    @FXML private TableColumn<Appointment, String> colTime;
     @FXML private TableColumn<Appointment, Double> colPrice;
 
-    private ObservableList<Appointment> appointmentList = FXCollections.observableArrayList();
+    private final ObservableList<Appointment> appointmentList = FXCollections.observableArrayList();
 
-    // Dummy Data source (assuming these are populated by other controllers or a data service)
-    private ObservableList<Patient> patientList = FXCollections.observableArrayList(
-            new Patient("P001", "Alice", "Smith", "555-0101", "Allergy"),
-            new Patient("P002", "Bob", "Johnson", "555-0202", "Diabetic")
-    );
-    private ObservableList<Doctor> doctorList = FXCollections.observableArrayList(
-            new Doctor("D101", "Emma", "White", "555-1111", "Pediatrics", "L-9001"),
-            new Doctor("D102", "David", "Brown", "555-2222", "Cardiology", "L-9002")
-    );
-
+    private static final DateTimeFormatter DISPLAY_TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
 
     @FXML
     public void initialize() {
-        // Populate ComboBoxes
-        cbPatient.setItems(patientList);
-        cbDoctor.setItems(doctorList);
+        cbPatient.setItems(PatientsController.getPatientList());
+        cbDoctor.setItems(DoctorsController.getDoctorList());
 
-        // Setup table columns
-        colPatient.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getPatientName()));
-        colDoctor.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getDoctorName()));
-        colDate.setCellValueFactory(cellData -> new SimpleObjectProperty<>(cellData.getValue().getDate()));
-        colTime.setCellValueFactory(cellData -> new SimpleObjectProperty<>(cellData.getValue().getTime()));
+        colPatient.setCellValueFactory(cellData -> new SimpleObjectProperty<>(cellData.getValue().getPatient()));
+        colDoctor.setCellValueFactory(cellData -> new SimpleObjectProperty<>(cellData.getValue().getDoctor()));
 
-        // Format price column for currency display
-        colPrice.setCellValueFactory(cellData -> new SimpleObjectProperty<>(cellData.getValue().getPrice()));
-        colPrice.setCellFactory(column -> new TableCell<Appointment, Double>() {
-            @Override
-            protected void updateItem(Double item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty || item == null) {
-                    setText(null);
-                } else {
-                    setText(String.format("$%.2f", item));
-                }
+        colDate.setCellValueFactory(cellData -> {
+            if (cellData.getValue().getDate() != null) {
+                return new SimpleStringProperty(cellData.getValue().getDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
             }
+            return new SimpleStringProperty("");
         });
 
-        // Load dummy appointments
-        appointmentList.add(new Appointment(patientList.get(0), doctorList.get(0), LocalDate.now(), LocalTime.of(10, 0), 60.00));
+
+        colTime.setCellValueFactory(cellData -> {
+            LocalTime time = cellData.getValue().getTime();
+            if (time != null) {
+                return new SimpleStringProperty(time.format(DISPLAY_TIME_FORMATTER));
+            }
+            return new SimpleStringProperty("");
+        });
+
+        colPrice.setCellValueFactory(cellData -> new SimpleObjectProperty<>(cellData.getValue().getPrice()));
+
         appointmentsTable.setItems(appointmentList);
     }
 
     @FXML
     private void handleScheduleAppointment() {
+        Patient patient = cbPatient.getSelectionModel().getSelectedItem();
+        Doctor doctor = cbDoctor.getSelectionModel().getSelectedItem();
+        String timeInput = txtTime.getText();
+
+        if (patient == null || doctor == null || dpDate.getValue() == null || timeInput.isEmpty() || txtPrice.getText().isEmpty()) {
+            showAlert("Error", "Por favor, complete todos los campos de la cita.", Alert.AlertType.ERROR);
+            return;
+        }
+
         try {
-            Patient patient = cbPatient.getSelectionModel().getSelectedItem();
-            Doctor doctor = cbDoctor.getSelectionModel().getSelectedItem();
-            LocalDate date = dpDate.getValue();
-            LocalTime time = LocalTime.parse(txtTime.getText(), DateTimeFormatter.ofPattern("HH:mm"));
-            double price = Double.parseDouble(txtPrice.getText());
+            LocalTime.parse(timeInput, DISPLAY_TIME_FORMATTER);
 
-            if (patient == null || doctor == null || date == null) {
-                showAlert(Alert.AlertType.ERROR, "Validation Error", "Please select a patient, a doctor, and a date.");
-                return;
-            }
 
-            Appointment newAppointment = new Appointment(patient, doctor, date, time, price);
+            Appointment newAppointment = new Appointment(
+                    patient,
+                    doctor,
+                    dpDate.getValue(),
+                    timeInput,
+                    Double.parseDouble(txtPrice.getText())
+            );
             appointmentList.add(newAppointment);
-            clearFields();
-            showAlert(Alert.AlertType.INFORMATION, "Success", "Appointment scheduled successfully.");
+
+
+            cbPatient.getSelectionModel().clearSelection();
+            cbDoctor.getSelectionModel().clearSelection();
+            dpDate.setValue(null);
+            txtTime.clear();
+            txtPrice.clear();
 
         } catch (DateTimeParseException e) {
-            showAlert(Alert.AlertType.ERROR, "Input Error", "Time must be in HH:mm format (e.g., 09:30).");
+            showAlert("Error de Formato de Hora", "La hora debe ingresarse en formato HH:mm (24 horas). Ejemplo: 09:30 o 14:00.", Alert.AlertType.ERROR);
         } catch (NumberFormatException e) {
-            showAlert(Alert.AlertType.ERROR, "Input Error", "Price must be a valid number.");
+            showAlert("Error de Formato de Precio", "El precio debe ser un número válido.", Alert.AlertType.ERROR);
         } catch (Exception e) {
-            showAlert(Alert.AlertType.ERROR, "Error", "An unexpected error occurred: " + e.getMessage());
+            showAlert("Error Desconocido", "Ocurrió un error al guardar la cita: " + e.getMessage(), Alert.AlertType.ERROR);
         }
     }
 
@@ -111,19 +108,12 @@ public class AppointmentsController {
         }
     }
 
-    private void clearFields() {
-        cbPatient.getSelectionModel().clearSelection();
-        cbDoctor.getSelectionModel().clearSelection();
-        dpDate.setValue(null);
-        txtTime.clear();
-        txtPrice.clear();
-    }
 
-    private void showAlert(Alert.AlertType type, String title, String message) {
+    private void showAlert(String title, String content, Alert.AlertType type) {
         Alert alert = new Alert(type);
         alert.setTitle(title);
         alert.setHeaderText(null);
-        alert.setContentText(message);
+        alert.setContentText(content);
         alert.showAndWait();
     }
 }

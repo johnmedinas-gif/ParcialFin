@@ -17,6 +17,7 @@ public class DashboardController {
 
     private void loadView(String fxmlFile) {
         try {
+
             FXMLLoader loader = new FXMLLoader(
                     ApplicationMain.class.getResource("/com/example/parcial3/" + fxmlFile)
             );
@@ -24,7 +25,6 @@ public class DashboardController {
             contentArea.getChildren().setAll(view);
         } catch (IOException e) {
             System.err.println(" ERROR: Failed to load FXML: " + fxmlFile);
-            System.err.println("Asegúrate que el archivo esté en resources/com/example/parcial3/");
             e.printStackTrace();
         }
     }
